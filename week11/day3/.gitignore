@@ -1,0 +1,9 @@
+# Generated database backups
+backups/
+
+# Local credentials and environment files
+.env
+.env.*
+
+# Temporary files
+*.tmp
