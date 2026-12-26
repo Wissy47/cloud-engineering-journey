@@ -1,0 +1,51 @@
+# Week 11 Day 6 - Declarative Kubernetes Pod
+# Local cluster: k3d-cloud-lab
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-declarative
+  namespace: week11-day6
+
+  labels:
+    app: nginx-declarative
+    tier: frontend
+    environment: lab
+    lab: week11-day6
+    management: declarative
+
+  annotations:
+    description: "Declaratively managed NGINX learning workload"
+    documentation: "week11/day6/README.md"
+
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Always
+  terminationGracePeriodSeconds: 30
+
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+
+  containers:
+    - name: nginx
+      image: docker.io/library/nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c
+      imagePullPolicy: IfNotPresent
+
+      ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+
+      resources:
+        requests:
+          cpu: "50m"
+          memory: "32Mi"
+        limits:
+          cpu: "100m"
+          memory: "64Mi"
+
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false

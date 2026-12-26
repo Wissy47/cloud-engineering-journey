@@ -1,0 +1,86 @@
+# Week 11 Day 6 - Declarative Kubernetes Deployment
+# Local cluster: k3d-cloud-lab
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-deployment
+  namespace: week11-day6
+
+  labels:
+    app: nginx-deployment
+    tier: frontend
+    environment: lab
+    lab: week11-day6
+    management: declarative
+
+  annotations:
+    description: "Controller-managed NGINX learning workload"
+    documentation: "week11/day6/README.md"
+
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  minReadySeconds: 5
+  progressDeadlineSeconds: 120
+
+  selector:
+    matchLabels:
+      app: nginx-deployment
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: nginx-deployment
+        tier: frontend
+        environment: lab
+        lab: week11-day6
+        management: declarative
+
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: nginx
+          image: docker.io/library/nginx@sha256:a8fb18930226142341addf4d27fec1a9960d21391d1240e3ece1a2b694624ec8
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 3
