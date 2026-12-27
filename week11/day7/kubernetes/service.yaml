@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: week11-day7
+  labels:
+    app: nginx-deployment
+    lab: week11-day7
+spec:
+  type: ClusterIP
+  selector:
+    app: nginx-deployment
+    lab: week11-day7
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: http
+  sessionAffinity: None
+  publishNotReadyAddresses: false

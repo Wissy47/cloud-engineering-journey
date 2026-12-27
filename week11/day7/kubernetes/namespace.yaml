@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: week11-day7
+  labels:
+    project: cloud-engineering-journey
+    lab: week11-day7
